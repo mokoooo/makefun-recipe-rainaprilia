@@ -44,7 +44,15 @@ def main() -> int:
         return 1
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    target = out_dir / "entry.txt"
+    # Write to a sibling temp file and rename into place, so a partial
+    # output can never be graded; then make the file readable by every
+    # user, because the grader collects outputs as a different user.
+    tmp = out_dir / ".entry.txt.tmp"
+    tmp.write_text(LINE, encoding="utf-8")
+    os.chmod(tmp, 0o644)
+    tmp.replace(target)
+    os.chmod(target, 0o644)
     return 0
 
 
